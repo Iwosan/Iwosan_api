@@ -1,6 +1,6 @@
 # Contributing to Iwosan Backend & Iwosan SDK
 
-Thank you for your interest in contributing to the **Iwosan Backend**! This repository hosts the core NestJS backend services for our decentralized healthcare platform and the official client SDK (`@iwosan/sdk`).
+Thank you for your interest in contributing to the **Iwosan Backend**! This repository hosts the core NestJS backend services for our decentralized healthcare platform and the official client SDK (`@iwosan/sdk`)
 
 We welcome contributions from developers of all skill levels. To maintain code quality, security, and HIPAA compliance across our multi-contributor project, please follow the guidelines outlined below.
 
