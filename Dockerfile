@@ -1,4 +1,4 @@
-# Build with the repo's pinned pnpm and keep development dependencies out of runtime.
+# Build with the repo's pinned pnpm and keep development dependencies out of runtime
 FROM node:22-alpine AS base
 RUN corepack enable
 
