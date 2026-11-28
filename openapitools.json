@@ -21,5 +21,5 @@
   "withInterfaces": true,
   "maxModelLiterals": 100,
   "modelPropertyNaming": "camelCase",
-  "enumUnknownDefaultCase": true
+  "enumUnknownDefaultCase": true.
 }
