@@ -1,7 +1,7 @@
 # Monitoring & Alerting
 
 Prometheus scrapes the app `/metrics` endpoint and evaluates the rule files listed
-in `prometheus.yml`. Alerts are dispatched through Alertmanager (`alertmanager.yml`).
+in `prometheus.yml`. Alerts are dispatched through Alertmanager (`alertmanager.yml`)
 
 ## Rule files
 
