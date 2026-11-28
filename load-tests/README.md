@@ -295,7 +295,7 @@ A pre-built k6 dashboard is provided at `load-tests/grafana/k6-dashboard.json`.
 1. Open Grafana at `http://localhost:3001` (default credentials: `admin` / `admin`).
 2. Go to **Dashboards → Import**.
 3. Click **Upload JSON file** and select `load-tests/grafana/k6-dashboard.json`.
-4. Select the **InfluxDB** data source (configured automatically by `docker/monitoring/grafana/datasources/datasources.yml`).
+4. Select the **InfluxDB** data source (configured automatically by `docker/monitoring/grafana/datasources/datasources.yml`)
 5. Click **Import**.
 
 **Stream k6 results live to InfluxDB:**
