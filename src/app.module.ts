@@ -95,6 +95,7 @@ import { MedicalStaffModule } from './medical-staff/medical-staff.module';
 import { AppointmentsModule } from './appointments/appointments.module';
 import { MarketplaceModule } from './marketplace/marketplace.module';
 import { DrugBatchesModule } from './drug-batches/drug-batches.module';
+import { TrainingModule } from './training/training.module';
 import { AnchorModule } from './payments/anchor/anchor.module';
 import { CrossBorderModule } from './payments/cross-border/cross-border.module';
 import { SurgicalModule } from './surgical-management-system/surgical/Surgical.module';
@@ -194,6 +195,7 @@ import { MigrationCliModule } from './Migration-CLI/migration-cli.module';
     AppointmentsModule,
     MarketplaceModule,
     DrugBatchesModule,
+    TrainingModule,
     AnchorModule,
     CrossBorderModule,
     SurgicalModule,

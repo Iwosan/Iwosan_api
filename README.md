@@ -7,6 +7,7 @@ NestJS backend for Iwosan.
 - **Buy, sell and rent medical equipment**: wheelchairs, oxygen concentrators, hospital beds, diagnostic devices.
 - **Buy orthodox and native drugs**: pharmaceutical drugs and traditional/herbal medicine, each listed with its regulatory number (e.g. NAFDAC).
 - **Hire medical personnel**: nurses, doctors, lab scientists and caregivers, by the day or shift, with licences verified.
+- **Train personnel**: short courses with a quiz and a certificate in selling medical equipment, selling orthodox and native drugs safely, and first aid for common diseases and emergencies.
 
 Payments are held in a Soroban escrow contract and released to the seller only when the buyer confirms delivery or service. Disputes are resolved by the Iwosan verification desk.
 
@@ -20,8 +21,23 @@ Payments are held in a Soroban escrow contract and released to the seller only w
 | Hard to find vetted medical staff quickly | Personnel listings are hire-only and need a verified practising licence |
 | Paying strangers upfront is risky | Stellar escrow: funds release only on confirmation, refund otherwise |
 | Slow, costly cross-border payment | Settlement in USDC/XLM on Stellar in seconds, at low fees |
+| Sellers and staff without training put patients at risk | Training courses and expiring certificates in equipment sales, drug sales and first aid, recorded on Stellar |
 
 The existing clinical modules (records, appointments, pharmacy, lab, telemedicine) remain and support the marketplace.
+
+### Training of personnel
+
+Iwosan trains sellers and medical personnel through short courses. Each course ends with a quiz; passing earns a certificate that expires and is renewed with a refresher course. Certificates are recorded on Stellar, so buyers, employers and the marketplace can check them.
+
+| Track | What it covers |
+|---|---|
+| **Selling medical equipment** | Registered devices only; honesty about used and refurbished items; recording serial numbers; oxygen and electrical safety; showing buyers safe use; cleaning, inspecting and repairing rental equipment |
+| **Selling orthodox and native drugs** | NAFDAC numbers, expiry dates and signs of fake packs; correct storage (including 2–8 °C for insulin); prescription-only medicines such as antibiotics; dose advice; honest claims for native medicine; reporting side effects to NAFDAC |
+| **First aid for common diseases and emergencies** | Scene safety and calling 112; severe bleeding; burns; choking; dehydration from diarrhoea and cholera (oral rehydration solution); malaria fever and its danger signs; seizures; snakebite; asthma attacks |
+
+API: `GET /training/courses`, `GET /training/courses/:id`, `POST /training/courses/:id/attempts` (graded on the server), `GET /training/certificates/mine` and public `GET /training/certificates/:id` (see `src/training`).
+
+Course content must be reviewed by a doctor, a pharmacist and a first-aid instructor before it is published ([Iwosan_api#51](https://github.com/Iwosan/Iwosan_api/issues/51)).
 
 ### Stellar roadmap
 
@@ -31,6 +47,7 @@ Planned backend work (full plan in [docs/STELLAR_ROADMAP.md](docs/STELLAR_ROADMA
 - **Onboarding:** SEP-10 wallet login ([#3](https://github.com/Iwosan/Iwosan_api/issues/3)), sponsored accounts and fee-bumps so users need no XLM ([#6](https://github.com/Iwosan/Iwosan_api/issues/6))
 - **Marketplace:** index on-chain escrow orders ([#7](https://github.com/Iwosan/Iwosan_api/issues/7)), reviews from completed orders only ([#11](https://github.com/Iwosan/Iwosan_api/issues/11)), oracle prices in NGN/USDC/XLM ([#10](https://github.com/Iwosan/Iwosan_api/issues/10))
 - **Drug safety:** batch verification by QR ([#8](https://github.com/Iwosan/Iwosan_api/issues/8)), recall notifications ([#9](https://github.com/Iwosan/Iwosan_api/issues/9))
+- **Training:** courses, quizzes and certificates for personnel in equipment sales, drug sales and first aid ([#50](https://github.com/Iwosan/Iwosan_api/issues/50)), clinical review and local languages ([#51](https://github.com/Iwosan/Iwosan_api/issues/51)), certificates on-chain ([#52](https://github.com/Iwosan/Iwosan_api/issues/52)), trainer course management ([#53](https://github.com/Iwosan/Iwosan_api/issues/53)), expiry reminders ([#54](https://github.com/Iwosan/Iwosan_api/issues/54))
 
 The marketplace catalogue API is in `src/marketplace` (`GET/POST /marketplace/listings`, `PATCH /marketplace/listings/:id/verify`). On-chain escrow is handled by the `iwosan-marketplace` contract in [Iwosan_contract](https://github.com/Iwosan/Iwosan_contract).
 
