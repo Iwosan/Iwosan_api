@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Distributed Tracing Installation Script
-# This script installs OpenTelemetry dependencies and sets up the development environment
+# This script installs OpenTelemetry dependencies and sets up the development environment.
 
 echo "🚀 Installing OpenTelemetry Distributed Tracing..."
 echo ""
