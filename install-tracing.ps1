@@ -4,7 +4,7 @@
 Write-Host "🚀 Installing OpenTelemetry Distributed Tracing..." -ForegroundColor Cyan
 Write-Host ""
 
-# Install npm dependencies
+# Install npm dependencies.
 Write-Host "📦 Installing npm packages..." -ForegroundColor Yellow
 npm install
 
