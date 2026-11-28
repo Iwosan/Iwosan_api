@@ -15,7 +15,7 @@
   "disallowAdditionalPropertiesIfNotPresent": false,
   "enumPropertyNaming": "UPPERCASE",
   "allowUnicodeIdentifiers": false,
-  "prependFormOrBodyParameters": false
+  "prependFormOrBodyParameters": false,
   "usePromiseAPI": true,
   "useAxios": true,
   "withInterfaces": true,
