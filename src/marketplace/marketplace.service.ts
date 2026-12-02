@@ -2,10 +2,13 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ILike, Repository } from 'typeorm';
+import { ILike, IsNull, Not, Repository } from 'typeorm';
+import { NotificationsService } from '../notifications/services/notifications.service';
+import { AdminListingsQueryDto, ListingReviewStatus } from './dto/admin-listing.dto';
 import { CreateListingDto, ListListingsQueryDto } from './dto/create-listing.dto';
 import { ListingKind, MarketplaceListing, TradeMode } from './entities/marketplace-listing.entity';
 import { ListingRating, MarketplaceReviewsService } from './marketplace-reviews.service';
@@ -14,10 +17,13 @@ export type MarketplaceListingResponse = MarketplaceListing & ListingRating;
 
 @Injectable()
 export class MarketplaceService {
+  private readonly logger = new Logger(MarketplaceService.name);
+
   constructor(
     @InjectRepository(MarketplaceListing)
     private readonly listings: Repository<MarketplaceListing>,
     private readonly reviewsService: MarketplaceReviewsService,
+    private readonly notificationsService: NotificationsService,
   ) {}
 
   async create(sellerId: string, dto: CreateListingDto): Promise<MarketplaceListing> {
@@ -68,10 +74,46 @@ export class MarketplaceService {
     return this.withRating(listing, ratings);
   }
 
-  async verify(id: string): Promise<MarketplaceListing> {
+  /**
+   * Admin verification queue. Without a status every listing is returned, so
+   * the dashboard can also audit past decisions.
+   */
+  async findForAdmin(query: AdminListingsQueryDto): Promise<MarketplaceListing[]> {
+    return this.listings.find({
+      where: this.adminFilter(query.status),
+      order: { createdAt: 'ASC' },
+      take: 200,
+    });
+  }
+
+  /** Admin approves a listing and tells the seller it can now be ordered. */
+  async verify(id: string, reviewedBy: string): Promise<MarketplaceListing> {
     const listing = await this.findOne(id);
     listing.verified = true;
-    return this.listings.save(listing);
+    listing.rejectionReason = null;
+    listing.reviewedBy = reviewedBy;
+    const saved = await this.listings.save(listing);
+    await this.notifySeller(
+      saved,
+      'Your Iwosan listing has been approved',
+      `"${saved.title}" is now verified and visible in the marketplace.`,
+    );
+    return saved;
+  }
+
+  /** Admin rejects a listing with a reason the seller can act on. */
+  async reject(id: string, reviewedBy: string, reason: string): Promise<MarketplaceListing> {
+    const listing = await this.findOne(id);
+    listing.verified = false;
+    listing.rejectionReason = reason;
+    listing.reviewedBy = reviewedBy;
+    const saved = await this.listings.save(listing);
+    await this.notifySeller(
+      saved,
+      'Your Iwosan listing was not approved',
+      `"${saved.title}" was rejected: ${reason}`,
+    );
+    return saved;
   }
 
   async deactivate(id: string, sellerId: string): Promise<void> {
@@ -81,6 +123,40 @@ export class MarketplaceService {
     }
     listing.active = false;
     await this.listings.save(listing);
+  }
+
+  private adminFilter(status?: ListingReviewStatus) {
+    switch (status) {
+      case ListingReviewStatus.PENDING:
+        // No admin decision yet: neither approved nor rejected.
+        return { verified: false, rejectionReason: IsNull() };
+      case ListingReviewStatus.VERIFIED:
+        return { verified: true };
+      case ListingReviewStatus.REJECTED:
+        return { rejectionReason: Not(IsNull()) };
+      default:
+        return {};
+    }
+  }
+
+  /** Notification delivery must not undo a review that was already saved. */
+  private async notifySeller(
+    listing: MarketplaceListing,
+    subject: string,
+    message: string,
+  ): Promise<void> {
+    try {
+      await this.notificationsService.sendProviderEmailNotification(
+        listing.sellerId,
+        subject,
+        message,
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      this.logger.warn(
+        `Could not notify seller ${listing.sellerId} about listing ${listing.id}: ${message}`,
+      );
+    }
   }
 
   private withRating(

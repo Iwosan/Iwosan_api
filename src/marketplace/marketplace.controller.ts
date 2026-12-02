@@ -20,6 +20,7 @@ import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
 import { UserRole } from '../auth/entities/user.entity';
 import { Public } from '../common/decorators/public.decorator';
+import { RejectListingDto } from './dto/admin-listing.dto';
 import { CreateListingDto, ListListingsQueryDto } from './dto/create-listing.dto';
 import { CreateReviewDto } from './dto/create-review.dto';
 import { MarketplaceReviewsService } from './marketplace-reviews.service';
@@ -67,8 +68,15 @@ export class MarketplaceController {
   @Patch(':id/verify')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(UserRole.ADMIN)
-  verify(@Param('id', ParseUUIDPipe) id: string) {
-    return this.marketplaceService.verify(id);
+  verify(@Param('id', ParseUUIDPipe) id: string, @Req() req: any) {
+    return this.marketplaceService.verify(id, this.userId(req));
+  }
+
+  @Patch(':id/reject')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  reject(@Param('id', ParseUUIDPipe) id: string, @Body() dto: RejectListingDto, @Req() req: any) {
+    return this.marketplaceService.reject(id, this.userId(req), dto.reason);
   }
 
   @Delete(':id')
@@ -78,7 +86,7 @@ export class MarketplaceController {
     return this.marketplaceService.deactivate(id, this.userId(req));
   }
 
-  private userId(req: any): string {
+  private userId(req: { user?: { userId?: string; id?: string } }): string {
     const userId = req.user?.userId || req.user?.id;
     if (!userId) {
       throw new UnauthorizedException('Authenticated user required');

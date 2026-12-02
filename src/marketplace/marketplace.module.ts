@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { HttpModule } from '@nestjs/axios';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../auth/entities/user.entity';
+import { NotificationsModule } from '../notifications/notifications.module';
 import { MarketplaceListing } from './entities/marketplace-listing.entity';
 import { MarketplaceOrder } from './entities/marketplace-order.entity';
 import { MarketplaceReview } from './entities/marketplace-review.entity';
@@ -11,6 +12,7 @@ import { MarketplaceOrdersService } from './marketplace-orders.service';
 import { MarketplaceQuotesController } from './marketplace-quotes.controller';
 import { MarketplaceQuotesService } from './marketplace-quotes.service';
 import { MarketplaceReviewsService } from './marketplace-reviews.service';
+import { MarketplaceAdminController } from './marketplace-admin.controller';
 import { MarketplaceController } from './marketplace.controller';
 import { MarketplaceService } from './marketplace.service';
 import { PriceService } from './price.service';
@@ -20,8 +22,14 @@ import { ReflectorOracleClient } from './reflector-oracle.client';
   imports: [
     TypeOrmModule.forFeature([MarketplaceListing, MarketplaceOrder, MarketplaceReview, User]),
     HttpModule.register({ timeout: 10000, maxRedirects: 5 }),
+    NotificationsModule,
   ],
-  controllers: [MarketplaceController, MarketplaceQuotesController, MarketplaceOrdersController],
+  controllers: [
+    MarketplaceController,
+    MarketplaceAdminController,
+    MarketplaceQuotesController,
+    MarketplaceOrdersController,
+  ],
   providers: [
     MarketplaceService,
     MarketplaceQuotesService,
