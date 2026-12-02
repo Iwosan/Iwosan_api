@@ -76,6 +76,14 @@ export class MarketplaceListing {
   @Column({ default: false })
   verified: boolean;
 
+  /** Why an admin rejected the listing; cleared once it is verified. */
+  @Column({ type: 'text', nullable: true })
+  rejectionReason: string | null;
+
+  /** Id of the admin who last approved or rejected the listing. */
+  @Column({ nullable: true })
+  reviewedBy: string | null;
+
   @Column({ default: true })
   active: boolean;
 
