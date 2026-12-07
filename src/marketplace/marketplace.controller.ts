@@ -23,6 +23,8 @@ import { Public } from '../common/decorators/public.decorator';
 import { RejectListingDto } from './dto/admin-listing.dto';
 import { CreateListingDto, ListListingsQueryDto } from './dto/create-listing.dto';
 import { CreateReviewDto } from './dto/create-review.dto';
+import { SubmitListingOnChainDto } from './dto/submit-listing-onchain.dto';
+import { MarketplaceOnChainService } from './marketplace-onchain.service';
 import { MarketplaceReviewsService } from './marketplace-reviews.service';
 import { MarketplaceService } from './marketplace.service';
 import { PriceService } from './price.service';
@@ -34,6 +36,7 @@ export class MarketplaceController {
     private readonly marketplaceService: MarketplaceService,
     private readonly reviewsService: MarketplaceReviewsService,
     private readonly priceService: PriceService,
+    private readonly onChainService: MarketplaceOnChainService,
   ) {}
 
   @Public()
@@ -56,6 +59,24 @@ export class MarketplaceController {
   @UseGuards(JwtAuthGuard)
   create(@Body() dto: CreateListingDto, @Req() req: any) {
     return this.marketplaceService.create(this.userId(req), dto);
+  }
+
+  /** Unsigned `create_listing` envelope for the seller to sign. */
+  @Post(':id/onchain')
+  @UseGuards(JwtAuthGuard)
+  buildOnChainListing(@Param('id', ParseUUIDPipe) id: string, @Req() req: any) {
+    return this.onChainService.buildCreateListingTransaction(id, this.userId(req));
+  }
+
+  /** Submit the signed envelope and store the contract's listing id. */
+  @Post(':id/onchain/submit')
+  @UseGuards(JwtAuthGuard)
+  submitOnChainListing(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SubmitListingOnChainDto,
+    @Req() req: any,
+  ) {
+    return this.onChainService.submitCreateListingTransaction(id, this.userId(req), dto.signedXdr);
   }
 
   /** Only buyers with a released order for this listing may review it. */

@@ -14,6 +14,7 @@ import { MarketplaceQuotesService } from './marketplace-quotes.service';
 import { MarketplaceReviewsService } from './marketplace-reviews.service';
 import { MarketplaceAdminController } from './marketplace-admin.controller';
 import { MarketplaceController } from './marketplace.controller';
+import { MarketplaceOnChainService } from './marketplace-onchain.service';
 import { MarketplaceService } from './marketplace.service';
 import { PriceService } from './price.service';
 import { ReflectorOracleClient } from './reflector-oracle.client';
@@ -32,6 +33,7 @@ import { ReflectorOracleClient } from './reflector-oracle.client';
   ],
   providers: [
     MarketplaceService,
+    MarketplaceOnChainService,
     MarketplaceQuotesService,
     MarketplaceReviewsService,
     MarketplaceOrdersService,
@@ -41,6 +43,7 @@ import { ReflectorOracleClient } from './reflector-oracle.client';
   ],
   exports: [
     MarketplaceService,
+    MarketplaceOnChainService,
     MarketplaceQuotesService,
     MarketplaceReviewsService,
     MarketplaceOrdersService,
