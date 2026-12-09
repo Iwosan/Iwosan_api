@@ -69,6 +69,10 @@ export class MarketplaceListing {
   @Column({ nullable: true })
   regulatoryNumber: string;
 
+  /** IPFS CIDs of the listing photos (at most five), in gallery order. */
+  @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })
+  images: string[];
+
   /** Listing id returned by the `create_listing` contract call. */
   @Column({ type: 'bigint', nullable: true })
   onChainListingId: string;
