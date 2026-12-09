@@ -15,6 +15,7 @@ import { createHash } from 'crypto';
 import { Repository } from 'typeorm';
 import { describeError } from '../common/utils/describe-error.util';
 import { ListingKind, MarketplaceListing, TradeMode } from './entities/marketplace-listing.entity';
+import { MarketplaceOrder } from './entities/marketplace-order.entity';
 
 /** Contract enum variant names for each listing kind. */
 const CONTRACT_KIND: Record<ListingKind, string> = {
@@ -43,6 +44,16 @@ export interface CreateListingTransaction {
   xdr: string;
   /** SHA-256 of the canonical listing JSON, hex encoded. */
   detailsHash: string;
+  networkPassphrase: string;
+}
+
+/** The unsigned `resolve_dispute` envelope the admin has to sign. */
+export interface ResolveDisputeTransaction {
+  orderId: string;
+  onChainOrderId: string;
+  release: boolean;
+  /** Unsigned, prepared (simulated) transaction envelope. */
+  xdr: string;
   networkPassphrase: string;
 }
 
@@ -129,6 +140,8 @@ export class MarketplaceOnChainService {
     private readonly config: ConfigService,
     @InjectRepository(MarketplaceListing)
     private readonly listings: Repository<MarketplaceListing>,
+    @InjectRepository(MarketplaceOrder)
+    private readonly orders: Repository<MarketplaceOrder>,
   ) {
     const isMainnet = this.config.get<string>('STELLAR_NETWORK', 'testnet') === 'mainnet';
     this.server = new StellarSdk.SorobanRpc.Server(
@@ -249,6 +262,55 @@ export class MarketplaceOnChainService {
       listingId: listing.id,
       transactionHash,
       onChainListingId,
+    };
+  }
+
+  /**
+   * Build the unsigned `resolve_dispute` transaction for an admin. The admin's
+   * Stellar account is the source, so the verification desk signs the payout.
+   */
+  async buildResolveDisputeTransaction(
+    order: MarketplaceOrder,
+    adminAddress: string,
+    release: boolean,
+  ): Promise<ResolveDisputeTransaction> {
+    this.assertConfigured();
+    const sourceAccount = await this.loadSellerAccount(adminAddress);
+    const transaction = new StellarSdk.TransactionBuilder(sourceAccount, {
+      fee: StellarSdk.BASE_FEE,
+      networkPassphrase: this.networkPassphrase,
+    })
+      .addOperation(
+        new StellarSdk.Contract(this.contractId).call(
+          'resolve_dispute',
+          StellarSdk.nativeToScVal(BigInt(order.onChainOrderId), { type: 'u64' }),
+          StellarSdk.nativeToScVal(release),
+        ),
+      )
+      .setTimeout(60)
+      .build();
+
+    let simulation: StellarSdk.SorobanRpc.Api.SimulateTransactionResponse;
+    try {
+      simulation = await this.server.simulateTransaction(transaction);
+    } catch (error: unknown) {
+      this.logger.warn(`resolve_dispute simulation request failed: ${describeError(error)}`);
+      throw new BadGatewayException('Unable to simulate the dispute transaction');
+    }
+
+    if (StellarSdk.SorobanRpc.Api.isSimulationError(simulation)) {
+      throw new BadRequestException(
+        `The marketplace contract rejected the resolution: ${simulation.error}`,
+      );
+    }
+
+    const prepared = StellarSdk.SorobanRpc.assembleTransaction(transaction, simulation).build();
+    return {
+      orderId: order.id,
+      onChainOrderId: order.onChainOrderId,
+      release,
+      xdr: prepared.toXDR(),
+      networkPassphrase: this.networkPassphrase,
     };
   }
 

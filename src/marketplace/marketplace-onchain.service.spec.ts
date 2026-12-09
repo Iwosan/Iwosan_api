@@ -13,6 +13,7 @@ import * as StellarSdk from '@stellar/stellar-sdk';
 import { createHash } from 'crypto';
 import { Repository } from 'typeorm';
 import { ListingKind, MarketplaceListing, TradeMode } from './entities/marketplace-listing.entity';
+import { MarketplaceOrder } from './entities/marketplace-order.entity';
 import {
   canonicalListingJson,
   listingDetailsHash,
@@ -120,6 +121,7 @@ describe('MarketplaceOnChainService', () => {
     service = new MarketplaceOnChainService(
       config as unknown as ConfigService,
       repo as unknown as Repository<MarketplaceListing>,
+      { findOne: jest.fn(), save: jest.fn() } as unknown as Repository<MarketplaceOrder>,
     );
     Object.assign(service, { server, horizon });
   });

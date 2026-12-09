@@ -27,6 +27,11 @@ function makeOrder(overrides: Partial<MarketplaceOrder> = {}): MarketplaceOrder 
     disputed: false,
     disputedAt: null,
     disputedBy: null,
+    disputeDescription: null,
+    evidenceCids: [],
+    evidenceHash: null,
+    disputeResolvedAt: null,
+    disputeRelease: null,
     paymentStatus: MarketplacePaymentStatus.UNPAID,
     paidAt: null,
     batchId: null,
@@ -168,6 +173,17 @@ describe('MarketplaceOrdersService', () => {
 
       expect(updated?.status).toBe(expected);
       expect(orders.save).toHaveBeenCalledWith(order);
+    });
+
+    it('marks a disputed order resolved from the settled event', async () => {
+      const order = makeOrder({ disputed: true, disputedBy: BUYER });
+      orders.findOne.mockResolvedValueOnce(order);
+
+      const updated = await service.settleOrder('7', false);
+
+      expect(updated?.status).toBe(MarketplaceOrderStatus.REFUNDED);
+      expect(updated?.disputeResolvedAt).toBeInstanceOf(Date);
+      expect(updated?.disputeRelease).toBe(false);
     });
 
     it('ignores a settlement for an order that was never indexed', async () => {

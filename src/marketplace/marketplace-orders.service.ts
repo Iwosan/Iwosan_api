@@ -101,6 +101,11 @@ export class MarketplaceOrdersService {
       return order;
     }
     order.status = status;
+    // A settled dispute is resolved by the contract: keep the queue in sync.
+    if (order.disputed && !order.disputeResolvedAt) {
+      order.disputeResolvedAt = new Date();
+      order.disputeRelease = release;
+    }
     return this.orders.save(order);
   }
 

@@ -77,6 +77,26 @@ export class MarketplaceOrder {
   @Column({ nullable: true })
   disputedBy: string;
 
+  /** The complainant's account of what went wrong. */
+  @Column({ type: 'text', nullable: true })
+  disputeDescription: string | null;
+
+  /** IPFS CIDs of the evidence files uploaded with the dispute. */
+  @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })
+  evidenceCids: string[];
+
+  /** SHA-256 of the evidence manifest, passed to `resolve_dispute` on-chain. */
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  evidenceHash: string | null;
+
+  /** Filled from the contract's `settled` event once the admin resolves. */
+  @Column({ type: 'timestamptz', nullable: true })
+  disputeResolvedAt: Date | null;
+
+  /** `true` when the admin released the escrow to the seller. */
+  @Column({ type: 'boolean', nullable: true })
+  disputeRelease: boolean | null;
+
   /** Payment status for orders funded by a SEP-31 cross-border payment. */
   @Column({ type: 'varchar', default: MarketplacePaymentStatus.UNPAID })
   paymentStatus: MarketplacePaymentStatus;
