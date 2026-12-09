@@ -11,9 +11,14 @@ import { NotificationsService } from '../notifications/services/notifications.se
 import { AdminListingsQueryDto, ListingReviewStatus } from './dto/admin-listing.dto';
 import { CreateListingDto, ListListingsQueryDto } from './dto/create-listing.dto';
 import { ListingKind, MarketplaceListing, TradeMode } from './entities/marketplace-listing.entity';
+import { imageGatewayUrl } from './listing-images';
 import { ListingRating, MarketplaceReviewsService } from './marketplace-reviews.service';
 
-export type MarketplaceListingResponse = MarketplaceListing & ListingRating;
+export type MarketplaceListingResponse = MarketplaceListing &
+  ListingRating & {
+    /** Gateway URLs for the listing's IPFS photos. */
+    imageUrls: string[];
+  };
 
 @Injectable()
 export class MarketplaceService {
@@ -167,6 +172,7 @@ export class MarketplaceService {
       ...listing,
       averageRating: ratings.get(listing.id)?.averageRating ?? 0,
       reviewCount: ratings.get(listing.id)?.reviewCount ?? 0,
+      imageUrls: (listing.images ?? []).map(imageGatewayUrl),
     };
   }
 }

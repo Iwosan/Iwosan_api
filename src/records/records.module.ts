@@ -77,6 +77,7 @@ import { RecordAccessGuard } from './guards/record-access.guard';
   exports: [
     RecordsService,
     RecordTemplateService,
+    IpfsService,
     IpfsWithBreakerService,
     RecordEventStoreService,
     RecordVersionService,

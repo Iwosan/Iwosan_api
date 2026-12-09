@@ -3,9 +3,11 @@ import { HttpModule } from '@nestjs/axios';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../auth/entities/user.entity';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { IpfsService } from '../records/services/ipfs.service';
 import { MarketplaceListing } from './entities/marketplace-listing.entity';
 import { MarketplaceOrder } from './entities/marketplace-order.entity';
 import { MarketplaceReview } from './entities/marketplace-review.entity';
+import { ListingImagesService } from './listing-images.service';
 import { MarketplaceContractReader } from './marketplace-contract.reader';
 import { MarketplaceOrdersController } from './marketplace-orders.controller';
 import { MarketplaceOrdersService } from './marketplace-orders.service';
@@ -33,6 +35,9 @@ import { ReflectorOracleClient } from './reflector-oracle.client';
   ],
   providers: [
     MarketplaceService,
+    ListingImagesService,
+    // The shared IPFS client, reused for listing photos.
+    IpfsService,
     MarketplaceOnChainService,
     MarketplaceQuotesService,
     MarketplaceReviewsService,

@@ -12,8 +12,11 @@ import {
   Query,
   Req,
   UnauthorizedException,
+  UploadedFiles,
   UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
+import { FilesInterceptor } from '@nestjs/platform-express';
 import { ApiTags } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
@@ -24,6 +27,8 @@ import { RejectListingDto } from './dto/admin-listing.dto';
 import { CreateListingDto, ListListingsQueryDto } from './dto/create-listing.dto';
 import { CreateReviewDto } from './dto/create-review.dto';
 import { SubmitListingOnChainDto } from './dto/submit-listing-onchain.dto';
+import { ListingImagesService } from './listing-images.service';
+import { MAX_LISTING_IMAGES, MAX_LISTING_IMAGE_BYTES } from './listing-images';
 import { MarketplaceOnChainService } from './marketplace-onchain.service';
 import { MarketplaceReviewsService } from './marketplace-reviews.service';
 import { MarketplaceService } from './marketplace.service';
@@ -37,6 +42,7 @@ export class MarketplaceController {
     private readonly reviewsService: MarketplaceReviewsService,
     private readonly priceService: PriceService,
     private readonly onChainService: MarketplaceOnChainService,
+    private readonly imagesService: ListingImagesService,
   ) {}
 
   @Public()
@@ -77,6 +83,22 @@ export class MarketplaceController {
     @Req() req: any,
   ) {
     return this.onChainService.submitCreateListingTransaction(id, this.userId(req), dto.signedXdr);
+  }
+
+  /** Seller uploads photos for a listing; they are stored on IPFS. */
+  @Post(':id/images')
+  @UseGuards(JwtAuthGuard)
+  @UseInterceptors(
+    FilesInterceptor('images', MAX_LISTING_IMAGES, {
+      limits: { fileSize: MAX_LISTING_IMAGE_BYTES },
+    }),
+  )
+  uploadImages(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFiles() files: Express.Multer.File[],
+    @Req() req: any,
+  ) {
+    return this.imagesService.upload(id, this.userId(req), files);
   }
 
   /** Only buyers with a released order for this listing may review it. */
