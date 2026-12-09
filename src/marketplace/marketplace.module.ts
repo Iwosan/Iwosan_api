@@ -9,6 +9,11 @@ import { MarketplaceOrder } from './entities/marketplace-order.entity';
 import { MarketplaceReview } from './entities/marketplace-review.entity';
 import { ListingImagesService } from './listing-images.service';
 import { MarketplaceContractReader } from './marketplace-contract.reader';
+import { MarketplaceDisputesService } from './marketplace-disputes.service';
+import {
+  MarketplaceAdminDisputesController,
+  MarketplaceDisputesController,
+} from './marketplace-disputes.controller';
 import { MarketplaceOrdersController } from './marketplace-orders.controller';
 import { MarketplaceOrdersService } from './marketplace-orders.service';
 import { MarketplaceQuotesController } from './marketplace-quotes.controller';
@@ -30,6 +35,8 @@ import { ReflectorOracleClient } from './reflector-oracle.client';
   controllers: [
     MarketplaceController,
     MarketplaceAdminController,
+    MarketplaceDisputesController,
+    MarketplaceAdminDisputesController,
     MarketplaceQuotesController,
     MarketplaceOrdersController,
   ],
@@ -39,6 +46,7 @@ import { ReflectorOracleClient } from './reflector-oracle.client';
     // The shared IPFS client, reused for listing photos.
     IpfsService,
     MarketplaceOnChainService,
+    MarketplaceDisputesService,
     MarketplaceQuotesService,
     MarketplaceReviewsService,
     MarketplaceOrdersService,
